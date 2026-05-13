@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拼图游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        h1 {
+            color: white;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        select, button {
+            padding: 10px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        select {
+            background: white;
+            color: #333;
+        }
+
+        button {
+            background: #ff6b6b;
+            color: white;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #ee5a52;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255,107,107,0.4);
+        }
+
+        .game-container {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .puzzle-board {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+
+        .puzzle-board h3 {
+            color: white;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        #puzzle {
+            display: grid;
+            gap: 2px;
+            background: #333;
+            border: 3px solid #333;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .puzzle-piece {
+            width: 100px;
+            height: 100px;
+            cursor: grab;
+            transition: transform 0.2s;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .puzzle-piece:hover {
+            transform: scale(1.05);
+            z-index: 10;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        .puzzle-piece:active {
+            cursor: grabbing;
+            transform: scale(1.1);
+        }
+
+        .puzzle-piece.correct {
+            border: 2px solid #4ecdc4;
+        }
+
+        .preview {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .preview h3 {
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        #preview-img {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 8px;
+            border: 3px solid white;
+        }
+
+        .stats {
+            color: white;
+            margin-top: 15px;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        .win-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            display: none;
+            z-index: 1000;
+        }
+
+        .win-message h2 {
+            color: #4ecdc4;
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+
+        .win-message button {
+            margin-top: 20px;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            z-index: 999;
+        }
+
+        @media (max-width: 768px) {
+            .puzzle-piece {
+                width: 70px;
+                height: 70px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>🧩 拼图游戏</h1>
+    
+    <div class="controls">
+        <select id="image-select">
+            <option value="0">风景图片 1</option>
+            <option value="1">风景图片 2</option>
+            <option value="2">风景图片 3</option>
+            <option value="3">动物图片 1</option>
+            <option value="4">动物图片 2</option>
+        </select>
+        
+        <select id="difficulty">
+            <option value="3">简单 (3x3)</option>
+            <option value="4" selected>中等 (4x4)</option>
+            <option value="5">困难 (5x5)</option>
+        </select>
+        
+        <button onclick="startGame()">开始新游戏</button>
+    </div>
+
+    <div class="game-container">
+        <div class="puzzle-board">
+            <h3>拼图区域</h3>
+            <div id="puzzle"></div>
+            <div class="stats">
+                <div>移动次数: <span id="moves">0</span></div>
+                <div>用时: <span id="time">00:00</span></div>
+            </div>
+        </div>
+
+        <div class="preview">
+            <h3>参考图片</h3>
+            <img id="preview-img" src="" alt="参考图">
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+    <div class="win-message" id="win-message">
+        <h2>🎉 恭喜完成!</h2>
+        <p>你用了 <span id="final-moves">0</span> 步</p>
+        <p>耗时 <span id="final-time">00:00</span></p>
+        <button onclick="closeWinMessage()">再玩一次</button>
+    </div>
+
+    <script>
+        // 图片库 - 使用 Picsum 随机图片服务
+        const images = [
+            'https://picsum.photos/400/400?random=1',
+            'https://picsum.photos/400/400?random=2',
+            'https://picsum.photos/400/400?random=3',
+            'https://picsum.photos/400/400?random=4',
+            'https://picsum.photos/400/400?random=5'
+        ];
+
+        let gridSize = 4;
+        let pieces = [];
+        let draggedPiece = null;
+        let moves = 0;
+        let timer = null;
+        let seconds = 0;
+        let currentImage = '';
+
+        function init() {
+            // 随机选择一张图片
+            const randomIndex = Math.floor(Math.random() * images.length);
+            document.getElementById('image-select').value = randomIndex;
+            startGame();
+        }
+
+        function startGame() {
+            const imageIndex = document.getElementById('image-select').value;
+            gridSize = parseInt(document.getElementById('difficulty').value);
+            currentImage = images[imageIndex];
+            
+            // 更新预览图
+            document.getElementById('preview-img').src = currentImage;
+            
+            // 重置游戏状态
+            moves = 0;
+            seconds = 0;
+            document.getElementById('moves').textContent = moves;
+            document.getElementById('time').textContent = '00:00';
+            
+            if (timer) clearInterval(timer);
+            timer = setInterval(updateTimer, 1000);
+            
+            createPuzzle();
+        }
+
+        function updateTimer() {
+            seconds++;
+            const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const secs = (seconds % 60).toString().padStart(2, '0');
+            document.getElementById('time').textContent = `${mins}:${secs}`;
+        }
+
+        function createPuzzle() {
+            const puzzle = document.getElementById('puzzle');
+            puzzle.innerHTML = '';
+            puzzle.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+            
+            pieces = [];
+            const totalPieces = gridSize * gridSize;
+            
+            // 创建拼图块
+            for (let i = 0; i < totalPieces; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'puzzle-piece';
+                piece.draggable = true;
+                piece.dataset.index = i;
+                piece.dataset.current = i;
+                
+                // 计算背景位置
+                const row = Math.floor(i / gridSize);
+                const col = i % gridSize;
+                const percentage = 100 / (gridSize - 1);
+                
+                piece.style.backgroundImage = `url(${currentImage})`;
+                piece.style.backgroundSize = `${gridSize * 100}%`;
+                piece.style.backgroundPosition = `${col * percentage}% ${row * percentage}%`;
+                
+                // 拖拽事件
+                piece.addEventListener('dragstart', handleDragStart);
+                piece.addEventListener('dragover', handleDragOver);
+                piece.addEventListener('drop', handleDrop);
+                piece.addEventListener('dragend', handleDragEnd);
+                piece.addEventListener('dragenter', handleDragEnter);
+                piece.addEventListener('dragleave', handleDragLeave);
+                
+                // 触摸事件支持（移动端）
+                piece.addEventListener('touchstart', handleTouchStart, {passive: false});
+                piece.addEventListener('touchmove', handleTouchMove, {passive: false});
+                piece.addEventListener('touchend', handleTouchEnd);
+                
+                pieces.push(piece);
+                puzzle.appendChild(piece);
+            }
+            
+            // 打乱拼图
+            shufflePieces();
+        }
+
+        function shufflePieces() {
+            const totalPieces = gridSize * gridSize;
+            const indices = Array.from({length: totalPieces}, (_, i) => i);
+            
+            // Fisher-Yates 洗牌算法
+            for (let i = indices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [indices[i], indices[j]] = [indices[j], indices[i]];
+            }
+            
+            // 确保不是已经完成的状态
+            if (indices.every((val, idx) => val === idx)) {
+                [indices[0], indices[1]] = [indices[1], indices[0]];
+            }
+            
+            // 重新排列 DOM 元素
+            const puzzle = document.getElementById('puzzle');
+            indices.forEach(index => {
+                puzzle.appendChild(pieces[index]);
+            });
+            
+            updatePiecePositions();
+        }
+
+        function updatePiecePositions() {
+            const puzzle = document.getElementById('puzzle');
+            const currentPieces = Array.from(puzzle.children);
+            
+            currentPieces.forEach((piece, position) => {
+                piece.dataset.current = position;
+            });
+            
+            checkWin();
+        }
+
+        function handleDragStart(e) {
+            draggedPiece = this;
+            this.style.opacity = '0.5';
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+        }
+
+        function handleDragEnter(e) {
+            e.preventDefault();
+            this.style.transform = 'scale(1.1)';
+            this.style.zIndex = '100';
+        }
+
+        function handleDragLeave() {
+            this.style.transform = 'scale(1)';
+            this.style.zIndex = '1';
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            if (draggedPiece !== this) {
+                swapPieces(draggedPiece, this);
+            }
+        }
+
+        function handleDragEnd() {
+            this.style.opacity = '1';
+            document.querySelectorAll('.puzzle-piece').forEach(piece => {
+                piece.style.transform = 'scale(1)';
+                piece.style.zIndex = '1';
+            });
+        }
+
+        // 移动端触摸支持
+        let touchStartPiece = null;
+
+        function handleTouchStart(e) {
+            e.preventDefault();
+            touchStartPiece = this;
+            this.style.opacity = '0.5';
+        }
+
+        function handleTouchMove(e) {
+            e.preventDefault();
+        }
+
+        function handleTouchEnd(e) {
+            e.preventDefault();
+            this.style.opacity = '1';
+            
+            const touch = e.changedTouches[0];
+            const target = document.elementFromPoint(touch.clientX, touch.clientY);
+            
+            if (target && target.classList.contains('puzzle-piece') && target !== touchStartPiece) {
+                swapPieces(touchStartPiece, target);
+            }
+        }
+
+        function swapPieces(piece1, piece2) {
+            const parent = piece1.parentNode;
+            const temp = document.createElement('div');
+            
+            parent.insertBefore(temp, piece1);
+            parent.insertBefore(piece1, piece2);
+            parent.insertBefore(piece2, temp);
+            parent.removeChild(temp);
+            
+            moves++;
+            document.getElementById('moves').textContent = moves;
+            
+            updatePiecePositions();
+        }
+
+        function checkWin() {
+            const puzzle = document.getElementById('puzzle');
+            const currentPieces = Array.from(puzzle.children);
+            
+            const isWin = currentPieces.every((piece, index) => {
+                return parseInt(piece.dataset.index) === index;
+            });
+            
+            if (isWin) {
+                clearInterval(timer);
+                
+                // 添加完成效果
+                currentPieces.forEach(piece => {
+                    piece.classList.add('correct');
+                    piece.style.animation = 'pulse 0.5s ease-in-out';
+                });
+                
+                // 显示胜利消息
+                setTimeout(() => {
+                    document.getElementById('final-moves').textContent = moves;
+                    document.getElementById('final-time').textContent = document.getElementById('time').textContent;
+                    document.getElementById('win-message').style.display = 'block';
+                    document.getElementById('overlay').style.display = 'block';
+                }, 500);
+            }
+        }
+
+        function closeWinMessage() {
+            document.getElementById('win-message').style.display = 'none';
+            document.getElementById('overlay').style.display = 'none';
+            startGame();
+        }
+
+        // 添加脉冲动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes pulse {
+                0%, 100% { transform: scale(1); }
+                50% { transform: scale(1.1); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // 页面加载时初始化
+        window.onload = init;
+    </script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+#root {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.App {
+    width: 80%;
+    height: 90%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+.App .title {
+    font-size: 3rem;
+    color: #fff;
+    margin-bottom: 20px;
+}
+
+
+/* 操作区域 */
+.App .operation {
+
+}
+
+.App .operation select {
+    padding: 10px;
+    font-size: 1rem;
+    border-radius: 5px;
+    width: 150px;
+    border: none;
+    outline: none;
+    margin: 0 10px;
+}
+
+.App .operation .start-button {
+    padding: 10px 20px;
+    font-size: 1rem;
+    border-radius: 5px;
+    background-color: #fff;
+    color: #667eea;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.game {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+}
+.game .puzzle {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 15px;
+    border-radius: 15px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    width: 500px;
+    height: 600px;
+    margin: 0 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.game .puzzle .puzzle-pieces {
+    width: 450px;
+    height: 450px;
+    background: #000;
+    border-radius: 15px;
+    overflow: hidden;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+}
+.game .puzzle .puzzle-pieces .puzzle-piece-item {
+    border: 1px solid #fff;
+    box-sizing: border-box;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+    margin: 0 1px;
+    border-radius: 10px;
+}
+
+.game .preview {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 15px;
+    border-radius: 15px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    width: 500px;
+    height: 600px;
+     margin: 0 20px;
+}
+
+img {
+    border-radius: 15px;
+    overflow: hidden;
+    border: 5px solid;
+}
+
+.game .preview img {
+    border-color: #fff;
+}
